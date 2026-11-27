@@ -12,8 +12,20 @@ The skill files below name their plugin root with a placeholder; it resolves to 
 
 Route the request by what it changes:
 - Changes nothing (a question, an investigation): answer and stop. No plan, no worktree.
-- Changes only prose (docs, skills, agent files, comments, etc) or simple code change (changing some style, configuration, variable, etc) : Start a worktree following `${CLAUDE_PLUGIN_ROOT}/skills/worktree/SKILL.md`, with a slug derived from the request. Make the edits, then Finish following the same skill. No plan.
-- A more complex code change (new feature, changed behaviour, more complex technical change, bugfix): start a worktree the same way, then write plan and run the loop below. Every plan speaks in `R<N>` requirements, whatever the kind of change.
+- Everything else goes to one of two lanes. **Strict** when the change does any of these: adds a new feature or a new product rule; changes an on-disk or stored format (file formats, schemas, persisted keys); changes concurrency (actors, locks, threads, scheduling); adds a module or changes the boundaries or interfaces between modules. **Quick** otherwise: prose, configuration, a bug fix, an improvement or polish of an existing feature, a refactor inside a module. Judge from the code, not only the request; a Quick change that turns out to need any Strict trigger stops and moves to Strict. When in doubt between the two, Quick.
+
+## Quick lane
+
+For small changes the human accepts may occasionally break something minor. No `plans/` documents, no development log, no subagent reviews, no hand verification unless asked.
+
+1. Start a worktree following `${CLAUDE_PLUGIN_ROOT}/skills/worktree/SKILL.md`, with a slug derived from the request. A request with several items is one batch: one worktree, one Finish, however many items.
+2. For each item in turn: a bug is first reproduced as close to how the user meets it as is cheap (a test, a log, a run of the app), so the fix lands on its real cause. Make the change. Add or update a test where the item changes a rule or fixes a bug and a package-level test is cheap. Update the product doc that states a behaviour the item changes. Run the repo's per-change check for what the item touched, then commit the item on its own, its message naming it. An item you cannot finish is reverted or left uncommitted and reported; it does not block the others.
+3. Items of the batch that hit a Strict trigger are not done in this lane: list them in the report and leave them for their own `/do`.
+4. Finish following the worktree skill, in the Quick lane: it runs the repo's quick check instead of the full gate. The finish context lists every item with its outcome (done, not done and why, moved to Strict).
+
+## Strict lane
+
+A Strict change starts a worktree the same way, then writes a plan and runs the loop below. Every plan speaks in `R<N>` requirements, whatever the kind of change. A batch with several Strict items runs one at a time.
 
 Pick the planning skill by the size of the design: a new feature or a significant change — one that introduces a new module, data shape, or interface, or reshapes ownership or boundaries between existing ones — goes to `${CLAUDE_PLUGIN_ROOT}/skills/architect/SKILL.md`. A less complex feature or change that fits within existing modules and interfaces goes to `${CLAUDE_PLUGIN_ROOT}/skills/plan/SKILL.md`.
 
