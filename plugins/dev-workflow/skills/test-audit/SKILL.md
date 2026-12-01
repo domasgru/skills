@@ -60,8 +60,8 @@ Before adding test, answer:
 
 ## Proof policy
 
-- Full gate at worktree Finish = default broad proof. Change builds + focused tests
-  pass → Finish. Gate runs broad suites; never delay Finish for earlier suite runs.
+- Merge check at worktree Finish (full gate unless repo names another) = default broad
+  proof. Change builds + focused tests pass → Finish. Never delay Finish for earlier suite runs.
 - Before Finish, prove locally and narrowly: touched tests, targeted typecheck, lint,
   format. Local machine cannot safely cover contract: record gap; never fake proof.
 - Never rerun or re-push just for green. Fix real failures.

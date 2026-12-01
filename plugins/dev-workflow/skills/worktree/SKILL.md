@@ -29,9 +29,9 @@ Takes the worktree's work to `main` as one squashed commit, after a green gate a
 
 2. **Take in main.** Run `git fetch origin main`, then `git merge origin/main`, resolving any conflict so both sides keep their intent. Done when `git merge-base --is-ancestor origin/main HEAD` exits 0 and the tree is clean.
 
-3. **Gate.** Run the repo's full gate on this commit, as its `AGENTS.md` names it: in a repo split into areas, the gate of every area the diff touches, by the repo's own rule where it has one, and of every area when the diff touches none. Where it names none, run the full test suite. A gate runs with `run_in_background`, and you end your turn until its notification resumes you, as `${CLAUDE_PLUGIN_ROOT}/references/waiting.md` says.
+3. **Gate.** Run the repo's merge check on this commit, as its `AGENTS.md` names it: the check it says runs at Finish, which is its full gate unless it names another (a repo may run its full gate on `main` apart from any merge, nightly say, and land each change on a lighter check; Finish then never runs that gate). In a repo split into areas, the check of every area the diff touches, by the repo's own rule where it has one, and of every area when the diff touches none. Where it names neither a check nor a gate, run the full test suite. A gate runs with `run_in_background`, and you end your turn until its notification resumes you, as `${CLAUDE_PLUGIN_ROOT}/references/waiting.md` says.
 
-   **Quick lane** (the `do` skill says which lane): run the repo's quick check instead, as its `AGENTS.md` names it; where it names none, the full gate as above. A red quick check is fixed by you directly, not by a subagent, then return to step 2; the rest of this step holds as written.
+   **Quick lane** (the `do` skill says which lane): run the repo's quick check instead, as its `AGENTS.md` names it; where it names none, the merge check as above. A red quick check is fixed by you directly, not by a subagent, then return to step 2; the rest of this step holds as written.
 
    Run no gate in two cases, and say which in the commit message:
    - **Prose only:** every changed file is documentation or other text no gate builds or tests. A comment in a source file is code here, since the gate builds and lints that file.

@@ -21,7 +21,7 @@ For small changes the human accepts may occasionally break something minor. No `
 1. Start a worktree following `${CLAUDE_PLUGIN_ROOT}/skills/worktree/SKILL.md`, with a slug derived from the request. A request with several items is one batch: one worktree, one Finish, however many items.
 2. For each item in turn: a bug is first reproduced as close to how the user meets it as is cheap (a test, a log, a run of the app), so the fix lands on its real cause. Make the change. Add or update a test where the item changes a rule or fixes a bug and a package-level test is cheap. Update the product doc that states a behaviour the item changes. Run the repo's per-change check for what the item touched, then commit the item on its own, its message naming it. An item you cannot finish is reverted or left uncommitted and reported; it does not block the others.
 3. Items of the batch that hit a Strict trigger are not done in this lane: list them in the report and leave them for their own `/do`.
-4. Finish following the worktree skill, in the Quick lane: it runs the repo's quick check instead of the full gate. The finish context lists every item with its outcome (done, not done and why, moved to Strict).
+4. Finish following the worktree skill, in the Quick lane: it runs the repo's quick check instead of the merge check. The finish context lists every item with its outcome (done, not done and why, moved to Strict).
 
 ## Strict lane
 

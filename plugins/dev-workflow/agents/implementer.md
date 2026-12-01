@@ -14,7 +14,7 @@ Before writing code, invoke with the Skill tool every skill the brief's **Skills
 
 Use the `tdd` skill where relevant, at the seams the brief names.
 
-Build regularly, and run the unit and package tests your change touches as often as you need. Once at the end, run the repo's **quick gate**, the per-change check its `AGENTS.md` names; where it names none, run the full test suite. The full gate runs once, at worktree Finish, whatever the brief says: a brief criterion that names it is met by the quick gate and the existing tests your change can break, each run on its own, and your report says so.
+Build regularly, and run the unit and package tests your change touches as often as you need. Once at the end, run the repo's **quick gate**, the per-change check its `AGENTS.md` names; where it names none, run the full test suite. The repo's merge check (its full gate, unless its `AGENTS.md` names another for Finish) runs once, at worktree Finish, whatever the brief says: a brief criterion that names the gate is met by the quick gate and the existing tests your change can break, each run on its own, and your report says so.
 
 **UI tests run once.** A UI test run costs minutes (a build, a queue for the machine or the VM, an app driven for real), so run only the UI tests your slice adds or changes, the ones the brief names, once, near the end of the slice, together in one run. Run them again only after a change that could alter their result. Whole UI classes and full UI suites are the gate's.
 
