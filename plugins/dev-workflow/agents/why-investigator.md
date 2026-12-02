@@ -1,6 +1,6 @@
 ---
 name: why-investigator
-description: Gather evidence from one source (git history or plans/) on why a piece of code has its shape, and return it raw for the why-synthesizer. Dispatched by the why skill.
+description: Gather evidence from one source (git history or plans) on why a piece of code has its shape, and return it raw for the why-synthesizer. Dispatched by the why skill.
 model: opus
 effort: high
 color: purple
@@ -57,9 +57,9 @@ Don't synthesize or form a final opinion on "the why." Collect the raw material 
 - Inline code comments, TODOs, FIXMEs, deprecation notes
 - Tests. Names and assertions often encode the edge cases that motivated a change
 - Related files modified in the same commits (co-change signal)
-- Branch names. Feature work is built on `feature/<NNN-slug>` branches, named after their `plans/<NNN-slug>/` directory, and lands on `main` as one squashed commit whose `Squash-of` trailer names the branch and the tip it squashed
+- Branch names. Feature work is built on `feature/<NNN-slug>` branches, named after their `plans/<NNN-slug>/` directory in the worktree, and lands on `main` as one squashed commit whose `Squash-of` trailer names the branch and the tip it squashed
 
-The most trustworthy source, tied directly to the code, and the most complete. Everything that went through the repo should be here. The contents of `plans/` belong to the Plans investigator.
+The most trustworthy source, tied directly to the code, and the most complete. Everything that went through the repo should be here. Plans, in history or in a worktree, belong to the Plans investigator.
 
 ### How to search it
 
@@ -141,17 +141,22 @@ Every commit/PR/comment that bears on the question, with:
 
 ### What this source contains
 
-Every feature, bug fix, and technical change is planned in its own `plans/<NNN-slug>/` directory before it is built:
+Plans are working files, never committed. Every feature, bug fix, and technical change is planned in its own `plans/<NNN-slug>/` directory in its worktree (`.claude/worktrees/<NNN-slug>/plans/<NNN-slug>/`) while it is built, and the directory goes with the worktree when it lands. So a plan is readable only:
+
+- **For work not landed yet**, in its worktree (`git worktree list`).
+- **For work from before plans stopped being committed**, in git history: `git log --all --oneline -- plans/` lists the commits that touched them, and `git show <commit>:plans/<NNN-slug>/plan.md` reads one.
+
+What a plan holds:
 
 - `plan.md` opens with the requirements. For features these are product requirements in product language. For bug fixes and technical changes they state the problem and the required outcome. The planner then appends Implementation Decisions (modules, interfaces, architectural decisions) and the testing sections, which tie every requirement to the test or verification that proves it.
 - `development-logs.md` has a Specify, Plan, and Implement section. Each bullet records a review finding that was accepted and what changed because of it.
-- `.temp/` may hold exploration notes made during implementation. Usually not committed.
+- `.temp/` may hold exploration notes made during implementation.
 
-Plans are where "why" is written down before it becomes code.
+Plans are where "why" is written down before it becomes code. A target built since plans stopped being committed has none: say so, and leave its why to the git history investigator.
 
 ### How to search it
 
-1. **Find the plans that touched the target.** Map commits to plans through the branch name (`feature/<NNN-slug>`), the plan directory committed as the first commit on that branch, and `git log --oneline -- plans/`. Also grep `plans/` for target file names, key symbols, feature terms, and user-visible wording.
+1. **Find the plans that touched the target.** Map commits to plans through the branch name (`feature/<NNN-slug>`, from a commit's `Squash-of` trailer), `git log --all --oneline -- plans/`, and the worktrees still open. Also search the plans for target file names, key symbols, feature terms, and user-visible wording: `git grep <term> <commit> -- plans/` in history, `grep -r` in a worktree.
 2. **Read each matching `plan.md` in full.** Rationale is often buried mid-document. Requirements carry the product or technical forcing function. Implementation Decisions carry the design choice. Testing sections carry the edge cases that were considered important.
 3. **Read the matching `development-logs.md` in full.** A bullet like "reviewer flagged X → changed to Y" is often the most direct answer to "why is it Y and not X".
 4. **Walk later plans.** Higher `NNN` plans may change the same area. Read every plan that touched the target, in order.
@@ -216,7 +221,7 @@ Items that don't explicitly answer the question but bear on it. For each:
 Two items that disagree with each other, with both citations.
 
 ### Gaps
-What you searched for and didn't find. Be specific: "Grepped plans/ for [query]. No matching plans." These absences are valuable data.
+What you searched for and didn't find. Be specific: "Searched the plans in history and in open worktrees for [query]. No matching plans." These absences are valuable data.
 
 ### Additional Leads
 Anything that suggests further investigation in a different source. For example, if a commit references a plan that wasn't in your source, note it so the plans investigator or a follow-up pass can pursue it.

@@ -1,6 +1,6 @@
 ---
 name: why
-description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, or where a threshold came from. Searches git history and PRs alongside plans/ in parallel, then returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
+description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, or where a threshold came from. Searches git history and PRs alongside the plans still readable in parallel, then returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
 disable-model-invocation: true
 metadata:
   internal: true
@@ -12,7 +12,7 @@ Investigate the motivation and intent behind code.
 
 Companion to the `how` skill. `how` answers what the code does and how it works. `why` answers what forces led to its shape.
 
-The evidence lives in two places: source control (git history, PRs, code comments, tests) and `plans/` (each change's `plan.md` and `development-logs.md`). Never use `research/` as evidence.
+The evidence lives in two places: source control (git history, PRs, code comments, tests, docs) and plans (each change's `plan.md` and `development-logs.md`). Plans are never committed: an open worktree holds its own, and those of work from before plans stopped being committed are in git history (`git log --all -- plans/`). Never use `research/` as evidence.
 
 **Output directory.** When the caller names one (the architect does), every agent you dispatch writes its output there with Write and returns only the path, and you pass on paths, never content: each investigator writes `<dir>/why-<source>.md`, the synthesizer reads those files and writes `<dir>/why.md`, ending with the Preserve / Change / Avoid / Risk constraint set of Step 5. The run is done when `<dir>/why.md` exists; skip Step 5 and return its path.
 
@@ -30,7 +30,7 @@ Before spawning investigators, anchor the investigation in concrete code. Build 
 - The key symbols (function names, type names, constants)
 - An initial commit list: the last few commits touching the target
 - PR numbers from merge commits (pattern `(#1234)` in the subject line), if any
-- Plan directories: a commit's `Squash-of` trailer names its `feature/<NNN-slug>` branch, which maps to `plans/<NNN-slug>/`; an older commit's PR names it
+- Plan directories: a commit's `Squash-of` trailer names its `feature/<NNN-slug>` branch, which maps to `plans/<NNN-slug>/` in git history or in an open worktree, where one exists; an older commit's PR names it
 
 ```bash
 git blame -L <start>,<end> <file>

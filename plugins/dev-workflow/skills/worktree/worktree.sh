@@ -4,6 +4,8 @@
 # start and resume print the worktree path on stdout; everything else goes to stderr.
 # land reads its commit message from plans/<NNN-slug>/.temp/land-message.md. It exits 4 when main moved and 5 when
 # the push failed for another reason; nothing landed in either case.
+# plans/ is the worktree's working files, never committed: excluded in every worktree, and a branch that committed
+# some anyway lands without them.
 set -euo pipefail
 root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 dir="$root/.claude/worktrees"
@@ -30,9 +32,22 @@ base() {
 exclude_scratch() {
   local exclude
   exclude="$(git rev-parse --path-format=absolute --git-common-dir)/info/exclude"
-  grep -qxF 'plans/**/.temp/' "$exclude" 2>/dev/null && return 0
+  grep -qxF 'plans/' "$exclude" 2>/dev/null && return 0
   mkdir -p "$(dirname "$exclude")"
-  printf '\nplans/**/.temp/\n' >>"$exclude"
+  printf '\nplans/\n' >>"$exclude"
+}
+
+# The tree main gets for a tip: the tip's, with plans/ as main has it, so no plan a branch committed lands.
+landing_tree() {
+  local scratch index
+  scratch=$(mktemp -d); index="$scratch/index"
+  GIT_INDEX_FILE=$index git read-tree "$1"
+  GIT_INDEX_FILE=$index git rm -r -q --cached --ignore-unmatch -- ':/plans'
+  if git rev-parse -q --verify origin/main:plans >/dev/null; then
+    GIT_INDEX_FILE=$index git read-tree --prefix=plans/ origin/main:plans
+  fi
+  GIT_INDEX_FILE=$index git write-tree
+  rm -rf "$scratch"
 }
 
 # True when main holds the squash of this branch's current tip, read from the trailer land writes.
@@ -110,7 +125,8 @@ remove_derived_data() {
 
 start() {
   b=$(base); prune; exclude_scratch
-  n=$( { git -C "$root" branch -a --format='%(refname:short)'; git -C "$root" ls-tree --name-only origin/main plans/; } \
+  n=$( { git -C "$root" branch -a --format='%(refname:short)'; git -C "$root" ls-tree --name-only origin/main plans/
+         git -C "$root" log origin/main --format="%(trailers:key=$trailer,valueonly)"; } \
        | grep -oE '(feature|plans)/[0-9]+' | grep -oE '[0-9]+$' | sort -n | tail -1 || true )
   slug=$(printf '%03d' $(( 10#${n:-0} + 1 )))-$1
   git -C "$root" worktree add -q --no-track -b "feature/$slug" "$dir/$slug" "$b" >&2
@@ -142,7 +158,7 @@ is_approved() {
 # what the human approved. Only a full commit id is accepted: a name like HEAD would approve whatever
 # it points at by now.
 land() {
-  local branch approved tip message squash
+  local branch approved tip message tree squash
   exclude_scratch    # the message lives in scratch, and this worktree may predate the exclude
   branch=$(git branch --show-current)
   case "$branch" in feature/*) ;; *) refuse "land runs on a feature branch, not ${branch:-a detached HEAD}";; esac
@@ -154,8 +170,9 @@ land() {
   git fetch -q origin main
   git merge-base --is-ancestor origin/main "$tip" || main_moved
   is_approved "$approved" || refuse "HEAD is not the approved commit $1, or that commit cleanly merged with main"
-  [ "$(git rev-parse 'origin/main^{tree}')" != "$(git rev-parse "$tip^{tree}")" ] || refuse "$branch changes nothing on main"
-  squash=$(git interpret-trailers --no-divider --trailer "$trailer: $branch $tip" "$message" | git commit-tree "$tip^{tree}" -p origin/main)
+  tree=$(landing_tree "$tip")
+  [ "$(git rev-parse 'origin/main^{tree}')" != "$tree" ] || refuse "$branch changes nothing on main"
+  squash=$(git interpret-trailers --no-divider --trailer "$trailer: $branch $tip" "$message" | git commit-tree "$tree" -p origin/main)
   if ! git push -q --atomic origin "$tip:refs/heads/$branch" "$squash:refs/heads/main"; then
     git fetch -q origin main 2>/dev/null || true
     git merge-base --is-ancestor origin/main "$tip" || main_moved

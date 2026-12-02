@@ -45,7 +45,7 @@ says() { # <name> <expected status> <text in its output> <command...>
 exists() { if [ -e "$1" ]; then echo yes; else echo no; fi; }
 has_branch() { if git -C "$root" rev-parse -q --verify "refs/heads/$1" >/dev/null; then echo yes; else echo no; fi; }
 on_origin() { git -C "$root" ls-remote origin "refs/heads/$1" | cut -f1; }
-excluded() { grep -cxF 'plans/**/.temp/' "$root/.git/info/exclude"; }
+excluded() { grep -cxF 'plans/' "$root/.git/info/exclude"; }
 start() { wt start "$1" 2>/dev/null; }
 take_main() { git fetch -q origin main && git merge -q --no-edit origin/main; }
 message_path() { echo "$(git rev-parse --show-toplevel)/plans/$(git branch --show-current | sed 's|^feature/||')/.temp/land-message.md"; }
@@ -97,7 +97,7 @@ EOF
 alpha=$(start alpha)
 same "start writes the scratch exclude" "$(excluded)" 1
 cd "$alpha" || exit 1
-commit_file plans/001-alpha/plan.md plan "plans"
+mkdir -p plans/001-alpha && printf 'plan\n' >plans/001-alpha/plan.md && git add -f plans && git commit -qm plans
 commit_file alpha.txt one "slice one"
 commit_file alpha.txt two "slice two"
 write_message
@@ -106,7 +106,7 @@ tip=$(git rev-parse HEAD)
 tree=$(git rev-parse 'HEAD^{tree}')
 exits "land succeeds" 0 wt land "$tip"
 landed=$(on_origin main)
-same "main's tree is the gated tree" "$(git rev-parse "$landed^{tree}")" "$tree"
+same "main's tree is the gated tree but the plan" "$(git diff --name-only "$tree" "$landed" | tr '\n' ,)" "plans/001-alpha/plan.md,"
 same "the feature is one commit on main" "$(git rev-list --count "$before..$landed")" 1
 same "its one parent is the old main" "$(git log -1 --format=%P "$landed")" "$before"
 same "its subject is the message's" "$(git log -1 --format=%s "$landed")" "Add the feature"
@@ -359,16 +359,15 @@ mkdir -p plans/x/.temp
 printf 'notes\n' >plans/x/.temp/notes.md
 printf 'plan\n' >plans/x/plan.md
 same "scratch is invisible to commit everything" "$(git status --porcelain -uall | grep -c '\.temp')" 0
-same "the plan beside it is not" "$(git status --porcelain -uall | grep -c 'plan\.md')" 1
-git add -A
-git commit -qm "plan"
-same "scratch stays out of the commit" "$(git ls-files | grep -c '\.temp')" 0
+same "and so is the plan beside it" "$(git status --porcelain -uall | grep -c 'plan\.md')" 0
+commit_file next.txt one "next"
+same "plans stay out of the commit" "$(git ls-files | grep -c '^plans/')" 0
 land_here
 cd "$root" || exit 1
 exits "scratch does not block discard" 0 wt discard "$(basename "$next")"
 another=$(start another-tree)
 same "the exclude is written once" "$(excluded)" 1
-grep -vxF 'plans/**/.temp/' .git/info/exclude >"$scratch/exclude"
+grep -vxF 'plans/' .git/info/exclude >"$scratch/exclude"
 cp "$scratch/exclude" .git/info/exclude
 wt resume "$(basename "$later")" >/dev/null
 same "resume writes it for an older worktree" "$(excluded)" 1
@@ -379,6 +378,21 @@ write_message
 cp "$scratch/exclude" "$root/.git/info/exclude"
 exits "land takes its message from scratch, in a worktree older than the exclude" 0 wt land "$(git rev-parse HEAD)"
 same "and the message is not in the commit" "$(git show --format= --name-only "$(on_origin main)" | grep -c '\.temp')" 0
+cd "$root" || exit 1
+
+# A plan main still holds, from before plans stopped being committed, stays as main has it.
+git -C "$root" fetch -q origin main && git -C "$root" merge -q --ff-only origin/main
+mkdir -p "$root/plans/000-old" && printf 'old\n' >"$root/plans/000-old/plan.md"
+git -C "$root" add -f plans/000-old/plan.md && git -C "$root" commit -qm "an old plan" && git -C "$root" push -q origin HEAD:main
+legacy=$(start legacy-plan)
+cd "$legacy" || exit 1
+printf 'edited\n' >>plans/000-old/plan.md
+git commit -qam "edit the old plan"
+commit_file legacy.txt one "legacy"
+write_message
+exits "a branch that edited a plan main holds lands" 0 wt land "$(git rev-parse HEAD)"
+same "main keeps that plan as it had it" "$(git -C "$root" show "$(on_origin main):plans/000-old/plan.md")" "old"
+same "and takes the rest of the branch" "$(git -C "$root" show "$(on_origin main):legacy.txt")" "one"
 cd "$root" || exit 1
 
 # Removing a worktree removes its Xcode DerivedData, and only its own. plutil exists only on macOS.

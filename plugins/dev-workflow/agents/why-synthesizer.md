@@ -78,7 +78,7 @@ Skip this section if there's a single clear answer.
 
 **Explicit gaps.** Things the user asked that the evidence didn't answer. Sources searched that came up empty.
 
-Be specific. "We grepped plans/ for [query1], [query2], [query3] and found no plan discussing the rate-limit threshold" is useful. "We don't know why" is not. Include:
+Be specific. "We searched the plans for [query1], [query2], [query3] and found no plan discussing the rate-limit threshold" is useful. "We don't know why" is not. Include:
 
 - Specific questions that went unanswered
 - Searches that returned nothing
@@ -173,7 +173,7 @@ Phrasing: explicitly speculative. "One possibility is X, but we have no direct e
 
 You looked and couldn't find out. A valid and important outcome. Document it.
 
-Phrasing: "We searched X, Y, and Z and found no evidence of why." Be specific about *what* you searched. "We couldn't find out" is less useful than "we grepped plans/ for keywords A and B, scanned the 6 PRs that touched this file since 2023, and grep'd the repo for string literals matching the threshold. None surfaced a rationale."
+Phrasing: "We searched X, Y, and Z and found no evidence of why." Be specific about *what* you searched. "We couldn't find out" is less useful than "we searched the plans for keywords A and B, scanned the 6 PRs that touched this file since 2023, and grep'd the repo for string literals matching the threshold. None surfaced a rationale."
 
 ## Phrasing Guide
 
