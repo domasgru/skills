@@ -75,7 +75,7 @@ class StopTest(unittest.TestCase):
         self.assertEqual(out["decision"], "block")
         self.assertIn("`axiom-swiftui`, required by Sources/Card.swift", out["reason"])
         self.assertIn("`swift-concurrency`, required by Sources/Store.swift", out["reason"])
-        self.assertIn("quick gate", out["reason"])
+        self.assertIn("rerun the tests that change touches", out["reason"])
 
     def test_implementer_passes_once_skills_invoked_under_any_namespace(self):
         self.repo.write("Sources/Card.swift", SWIFTUI_VIEW)

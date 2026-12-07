@@ -24,7 +24,7 @@ elif grep -Eq '/subagents/agent-|/tasks/a[0-9a-f]{16}\.output' <<<"$command"; th
 fi
 [ -n "$reason" ] || exit 0
 
-jq -n --arg reason "Blocked: $reason Background subagents and run_in_background commands notify you when they finish, including when they fail. Start a long command such as a test gate with run_in_background, then end your turn; the notification resumes you. A foreground call is moved to the background after 180 s anyway." '{
+jq -n --arg reason "Blocked: $reason Background subagents and run_in_background commands notify you when they finish, including when they fail. Start a long command such as a UI test run with run_in_background, then end your turn; the notification resumes you. A foreground call is moved to the background after 180 s anyway." '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",

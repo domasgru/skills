@@ -32,4 +32,4 @@ Communication to and from subagents should be sparse, so your context stays smal
 
 8. Write what the human needs before merging to `plans/<NNN-slug>/.temp/implement-report.md`: how each `R<N>` holds, every review finding you declined with why, the verification outcome with its evidence path, and under **Open** each test failure an implementer judged not its slice's. The development log holds accepted findings only, so this file is the one place the declined ones reach the human.
 
-9. Finish following `${CLAUDE_PLUGIN_ROOT}/skills/worktree/SKILL.md`. It runs the repo's merge check: its full gate, unless its `AGENTS.md` names another check for Finish.
+9. Finish following `${CLAUDE_PLUGIN_ROOT}/skills/worktree/SKILL.md`. It runs the repo's merge check, for the first time on this branch: its full gate, unless its `AGENTS.md` names another check for Finish.

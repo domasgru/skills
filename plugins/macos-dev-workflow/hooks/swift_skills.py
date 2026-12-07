@@ -165,7 +165,7 @@ def stop_reason(agent_type, missing):
     if agent_type in WRITERS:
         action = (
             "Invoke each with the Skill tool now, open the reference files it routes you to for this change, "
-            "check your changes against them and fix what they flag. Rerun the quick gate if you changed code, "
+            "check your changes against them and fix what they flag. If you changed code, rerun the tests that change touches, "
             "then give your report again, listing the skills you used."
         )
     else:

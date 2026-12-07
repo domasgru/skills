@@ -35,5 +35,5 @@ What the earlier slices built that this one builds on, and every place they depa
 
 ## Done when
 
-The slice's acceptance criteria, copied, and the repo's quick gate is green. For a slice that changes what the user sees: one screenshot of that view through the repo's verification skill, matching the design references above.
+The slice's acceptance criteria, copied, and the per-change check is green: the slice's own tests and the existing tests it can break, by name. A criterion that names the repo's merge check, the check it runs at Finish, is left out. For a slice that changes what the user sees: one screenshot of that view through the repo's verification skill, matching the design references above.
 </slice-brief-template>
